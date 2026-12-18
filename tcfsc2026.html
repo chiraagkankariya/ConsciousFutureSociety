@@ -28,12 +28,43 @@
     #tcfsc-sidebar.is-hidden { opacity: 0; pointer-events: none; }
 
     /* ── Page-wide Galaxy background ── */
+    /* Dawn Horizon: light behind the stars, so the field reads as space, not texture.
+       Back to front: navy + cool blue counter-glow (top-left) → gold horizon (::before,
+       rises with scroll via --depth, 0 at top → 1 at footer) → star canvas → edge vignette (::after).
+       The page travels from night toward a gold dawn that peaks at Support/Donate. */
     #tcfsc-page-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background: var(--cfs-navy);
+      overflow: hidden;
+      --depth: 0;
+      background:
+        radial-gradient(ellipse 55% 50% at 14% 30%, var(--cfs-blue-glow) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 35% at 14% 30%, var(--cfs-blue-glow) 0%, transparent 65%),
+        var(--cfs-navy);
+    }
+    #tcfsc-page-bg::before {
+      content: '';
+      position: absolute;
+      left: -15%;
+      right: -15%;
+      bottom: 0;
+      height: 75%;
+      background: radial-gradient(ellipse 55% 75% at 50% 100%,
+        color-mix(in srgb, var(--cfs-gold) 38%, transparent) 0%,
+        color-mix(in srgb, var(--cfs-gold) 12%, transparent) 45%,
+        transparent 75%);
+      transform: translateY(calc((1 - var(--depth)) * 30%));
+      opacity: calc(0.45 + var(--depth) * 0.55);
+      will-change: transform, opacity;
+    }
+    #tcfsc-page-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 85% 80% at 50% 50%,
+        transparent 55%, color-mix(in srgb, var(--cfs-navy) 70%, transparent) 100%);
     }
 
     .galaxy-canvas {
@@ -44,17 +75,7 @@
       height: 100%;
     }
 
-    /* Mobile / portrait fallback — WebGL skipped; static gold-radial fills. */
-    @media (max-aspect-ratio: 4/5), (max-width: 600px) {
-      #tcfsc-page-bg {
-        background:
-          radial-gradient(ellipse 90% 55% at 50% 28%,
-            rgba(201, 168, 76, 0.22) 0%,
-            rgba(201, 168, 76, 0.08) 35%,
-            transparent 70%),
-          linear-gradient(to bottom, var(--cfs-navy) 0%, var(--cfs-navy-mid) 100%);
-      }
-    }
+    /* Mobile / portrait: WebGL is skipped in the module script; the same light stack carries the page. */
 
     /* Lift content sections above the fixed bg (nav + sidebar keep their higher z-index) */
     #tcfsc-hero,
@@ -155,13 +176,17 @@
     #tcfsc-hero::before { display: none; }
 
     /* Reading backdrops on long-prose blocks — galaxy stays visible at ~65% */
+    /* Reading panels: a deliberate plane (solid-ish navy + gold hairline), no blur smearing the stars */
     .schedule-list,
     .why-columns-2up {
-      background: rgba(10, 14, 26, 0.35);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: color-mix(in srgb, var(--cfs-navy) 60%, transparent);
+      border: 1px solid color-mix(in srgb, var(--cfs-gold) 18%, transparent);
       padding: var(--space-md);
     }
+
+    /* Lone last words / lopsided headings flagged by the critique */
+    .speaker-title, .why-item-body, .donate-lede { text-wrap: pretty; }
+    .why-column-heading, .why-item-title { text-wrap: balance; }
 
     /* Gallery scroll affordance — right-edge chevron so visitors know to scroll */
     #tcfsc-gallery .gallery-marquee { position: relative; }
@@ -1007,9 +1032,31 @@
   </script>
   <script type="module">
     import { createGalaxy } from './galaxy.js?v=3';
+    const bg = document.getElementById('tcfsc-page-bg');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Dawn Horizon: scroll progress drives --depth (gold horizon rises toward Donate).
+    // Reduced motion: hold a fixed pre-dawn state instead of tracking scroll.
+    if (reduceMotion) {
+      bg.style.setProperty('--depth', '0.35');
+    } else {
+      let ticking = false;
+      const setDepth = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bg.style.setProperty('--depth', max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(3) : '0');
+        ticking = false;
+      };
+      addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(setDepth); }
+      }, { passive: true });
+      addEventListener('resize', setDepth, { passive: true });
+      addEventListener('load', setDepth);   // page height grows as images/fonts land
+      setDepth();
+    }
+
     // Full-page galaxy backdrop — mounted on #tcfsc-page-bg (fixed inset:0 z-index:0).
-    // Lighter + sparser than the old hero-scoped settings so content stays readable.
-    createGalaxy(document.getElementById('tcfsc-page-bg'), {
+    // Skipped on portrait/small screens (same gate as cfa.html); the CSS light stack carries those.
+    if (!matchMedia('(max-aspect-ratio: 4/5), (max-width: 600px)').matches) createGalaxy(bg, {
       hueShift: 42,              // warm gold (brand-aligned)
       saturation: 0.15,          // 0.5 rendered green/teal flares; 0.15 mutes per-star tints to near-white
       density: 1,                // sparser than old 2.8
@@ -1017,9 +1064,8 @@
       twinkleIntensity: 0.3,
       rotationSpeed: 0.1,
       starSpeed: 0.5,
-      mouseInteraction: true,
-      mouseRepulsion: true,
-      repulsionStrength: 2,
+      mouseInteraction: false,   // container is pointer-events:none, so repulsion never fired
+      disableAnimation: reduceMotion,
       transparent: true,
       suspendWhenOffscreen: false, // always visible as the page bg
       maxDpr: 1.5,
