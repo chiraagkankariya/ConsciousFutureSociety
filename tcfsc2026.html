@@ -81,6 +81,62 @@
       background: transparent;
     }
 
+    /* ── Hero title: host name steps back, event + gold year lead ──
+       Scoped to #tcfsc-hero so MME (same .tcfsc-hero-title class) is untouched.
+       Event line matches the CFA hero's scale, weight and shadow for family consistency. */
+    #tcfsc-hero .tcfsc-hero-inner { max-width: min(1200px, 92vw); }
+    #tcfsc-hero .tcfsc-hero-title {
+      margin-bottom: var(--space-md);
+      text-shadow:
+        0 2px 20px rgba(5, 8, 20, 0.95),
+        0 0 40px rgba(5, 8, 20, 0.75);
+    }
+    #tcfsc-hero .tcfsc-hero-title__host {
+      display: block;
+      font-size: var(--font-size-h3);
+      font-weight: var(--font-weight-regular);
+      letter-spacing: var(--letter-spacing-wider);
+      color: var(--cfs-text-secondary);
+      margin-bottom: var(--space-xs);
+    }
+    #tcfsc-hero .tcfsc-hero-title__event {
+      display: block;
+      font-size: clamp(2.4rem, 6vw, 5.4rem);
+      font-weight: var(--font-weight-bold);
+      line-height: 1.08;
+      letter-spacing: var(--letter-spacing-cinzel-sub);
+      color: var(--cfs-white);
+    }
+    #tcfsc-hero .tcfsc-hero-title__year { color: var(--cfs-gold); }
+    @media (max-width: 480px) {
+      #tcfsc-hero .tcfsc-hero-title__event { letter-spacing: 0.04em; }
+      #tcfsc-hero .tcfsc-hero-title__host  { letter-spacing: var(--letter-spacing-wide); }
+    }
+    /* "CONFERENCE" fills a 320px column exactly at 2.4rem; leave breathing room */
+    @media (max-width: 360px) {
+      #tcfsc-hero .tcfsc-hero-title__event { font-size: 2.15rem; }
+    }
+
+    /* Sub + dateline group tightly; CTAs sit a clear step below */
+    #tcfsc-hero .tcfsc-hero-sub {
+      margin-bottom: var(--space-sm);
+      text-wrap: pretty;
+    }
+    #tcfsc-hero .tcfsc-hero-location {
+      font-size: var(--font-size-body);
+      letter-spacing: var(--letter-spacing-wider);
+      text-transform: uppercase;
+      color: var(--cfs-gold);
+      opacity: 1;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Sidebar numbers were 2.7:1 and in a monospace costume: inherit the label face, lift contrast */
+    #tcfsc-sidebar .line-sidebar__index {
+      font-family: inherit;
+      opacity: calc(0.85 + var(--effect, 0) * 0.15);
+    }
+
     /* Deleted hero-overlay div earlier; nuke the orphan CSS so nothing darkens the hero */
     .tcfsc-hero--image .tcfsc-hero-overlay { display: none; }
 
@@ -159,7 +215,10 @@
   <!-- ── Conference Hero (Galaxy shows through from #tcfsc-page-bg) ── -->
   <section id="tcfsc-hero" class="tcfsc-hero--image">
     <div class="tcfsc-hero-inner">
-      <h1 class="tcfsc-hero-title">The Conscious Future Society<br>Conference</h1>
+      <h1 class="tcfsc-hero-title">
+        <span class="tcfsc-hero-title__host">The Conscious Future Society</span>
+        <span class="tcfsc-hero-title__event">Conference <span class="tcfsc-hero-title__year">2026</span></span>
+      </h1>
       <p class="tcfsc-hero-sub">
         The April 2026 edition brought together 22&nbsp;speakers and 110&nbsp;attendees
         for one day at the edge of consciousness, science, and civilizational possibility.
