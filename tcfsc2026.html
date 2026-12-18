@@ -81,7 +81,7 @@
       background: transparent;
     }
 
-    /* ── Hero title: host name steps back, event + gold year lead ──
+    /* ── Hero title: "CFS" + "Conference" read as one name, gold year leads ──
        Scoped to #tcfsc-hero so MME (same .tcfsc-hero-title class) is untouched.
        Event line matches the CFA hero's scale, weight and shadow for family consistency. */
     #tcfsc-hero .tcfsc-hero-inner { max-width: min(1200px, 92vw); }
@@ -93,12 +93,15 @@
     }
     #tcfsc-hero .tcfsc-hero-title__host {
       display: block;
-      font-size: var(--font-size-h3);
-      font-weight: var(--font-weight-regular);
+      /* "CFS" is part of the name, not a label: same weight and colour as the event line, a step smaller */
+      font-size: clamp(1.8rem, 3.6vw, 3.25rem);
+      font-weight: var(--font-weight-bold);
+      line-height: 1;
       letter-spacing: var(--letter-spacing-wider);
-      color: var(--cfs-text-secondary);
+      color: var(--cfs-white);
       margin-bottom: var(--space-xs);
     }
+    #tcfsc-hero .tcfsc-hero-title__host abbr { text-decoration: none; }
     #tcfsc-hero .tcfsc-hero-title__event {
       display: block;
       font-size: clamp(2.4rem, 6vw, 5.4rem);
@@ -216,7 +219,7 @@
   <section id="tcfsc-hero" class="tcfsc-hero--image">
     <div class="tcfsc-hero-inner">
       <h1 class="tcfsc-hero-title">
-        <span class="tcfsc-hero-title__host">The Conscious Future Society</span>
+        <span class="tcfsc-hero-title__host"><abbr title="The Conscious Future Society">CFS</abbr></span>
         <span class="tcfsc-hero-title__event">Conference <span class="tcfsc-hero-title__year">2026</span></span>
       </h1>
       <p class="tcfsc-hero-sub">
