@@ -23,6 +23,9 @@
     @media (max-width: 1100px) {
       #tcfsc-sidebar { display: none; }
     }
+    /* Full-bleed gallery runs under the sidebar: step aside while it passes */
+    #tcfsc-sidebar { transition: opacity var(--duration-fast) var(--ease-smooth); }
+    #tcfsc-sidebar.is-hidden { opacity: 0; pointer-events: none; }
 
     /* ── Page-wide Galaxy background ── */
     #tcfsc-page-bg {
@@ -914,7 +917,13 @@
       });
 
       const NAV_OFFSET = 100;
+      const marquee = document.querySelector('#tcfsc-gallery .gallery-marquee');
       const onScroll = () => {
+        if (marquee) {
+          const m = marquee.getBoundingClientRect();
+          const s = container.getBoundingClientRect();
+          container.classList.toggle('is-hidden', m.bottom > s.top && m.top < s.bottom);
+        }
         if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) {
           sidebar.setActive(sections.length - 1);
           return;
@@ -930,6 +939,7 @@
         sidebar.setActive(best);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
       onScroll();
     }
   </script>
@@ -939,7 +949,7 @@
     // Lighter + sparser than the old hero-scoped settings so content stays readable.
     createGalaxy(document.getElementById('tcfsc-page-bg'), {
       hueShift: 42,              // warm gold (brand-aligned)
-      saturation: 0.5,
+      saturation: 0.15,          // 0.5 rendered green/teal flares; 0.15 mutes per-star tints to near-white
       density: 1,                // sparser than old 2.8
       glowIntensity: 0.3,        // softer glow
       twinkleIntensity: 0.3,
